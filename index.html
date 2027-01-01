@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100b24">
+<title>A tiny 2027 surprise 🎉</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 0,#39205f 0,#17102e 42%,#080711 100%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;text-align:center;overflow:hidden}
+.card{width:min(100%,520px);padding:36px 25px;border:1px solid #ffffff26;border-radius:28px;background:#ffffff0d;box-shadow:0 24px 80px #0008;backdrop-filter:blur(12px);position:relative;z-index:2}
+.eyebrow{color:#f4cf70;letter-spacing:.18em;text-transform:uppercase;font-size:.75rem;font-weight:800}
+h1{font-size:clamp(2rem,8vw,3.3rem);line-height:1.05;margin:18px 0}
+p{color:#e7def7;font-size:1.08rem;line-height:1.6}
+.timer{font-size:5rem;font-weight:900;color:#f4cf70;margin:12px 0;text-shadow:0 0 30px #f4cf7055}
+button{border:0;border-radius:999px;padding:14px 24px;font-size:1rem;font-weight:800;background:linear-gradient(135deg,#ffe08a,#e9a92d);color:#25162a;cursor:pointer;margin-top:16px;box-shadow:0 8px 24px #0005}
+.hidden{display:none}.small{font-size:.85rem;color:#bdb0d5;margin-top:20px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:3}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<main class="card">
+  <div class="eyebrow">A very important 2027 announcement</div>
+  <section id="waiting">
+    <h1>🚨 WAIT!<br>DON'T SCROLL!</h1>
+    <p>You've been selected for a highly exclusive New Year surprise.</p>
+    <div class="timer" id="count">5</div>
+    <p>Preparing your totally official happiness report…</p>
+  </section>
+  <section id="reveal" class="hidden">
+    <h1>🤣 GOTCHA!!!</h1>
+    <p>Congratulations! You just spent 5 seconds doing absolutely nothing! 😂 Don't worry, that's the first achievement of 2027!</p>
+    <h1>🎉 HAPPY NEW YEAR 2027! 🥳</h1>
+    <p>May your salary grow faster than your age, your problems disappear faster than your mobile data, and your happiness have unlimited validity! 🤣❤️</p>
+    <button id="share">📲 Share this little surprise</button>
+  </section>
+  <div class="small">Made with mischief. Wishing you a brilliant 2027 ✨</div>
+</main>
+<script>
+const countEl=document.getElementById('count'), waiting=document.getElementById('waiting'), reveal=document.getElementById('reveal');
+let n=5;
+const timer=setInterval(()=>{n--;countEl.textContent=n;if(n<=0){clearInterval(timer);waiting.classList.add('hidden');reveal.classList.remove('hidden');burst();}},1000);
+document.getElementById('share').addEventListener('click',async()=>{
+ const data={title:'A tiny 2027 surprise 🎉',text:'Someone made you a tiny New Year surprise 😂 Open it here:',url:location.href};
+ try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);alert('Link copied! Paste it into WhatsApp.')}}catch(e){}
+});
+const c=document.getElementById('confetti'),ctx=c.getContext('2d');let bits=[];
+function resize(){c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener('resize',resize);resize();
+function burst(){for(let i=0;i<170;i++)bits.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*11,vy:(Math.random()-.8)*12,life:100+Math.random()*60,size:3+Math.random()*5,h:Math.random()*360});animate()}
+let running=false;function animate(){if(running)return;running=true;function frame(){ctx.clearRect(0,0,innerWidth,innerHeight);bits=bits.filter(b=>b.life-->0&&b.y<innerHeight+30);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.12;b.vx*=.99;ctx.fillStyle=`hsl(${b.h} 95% 65%)`;ctx.fillRect(b.x,b.y,b.size,b.size*1.6)}if(bits.length)requestAnimationFrame(frame);else running=false}requestAnimationFrame(frame)}
+</script>
+</body>
+</html>
