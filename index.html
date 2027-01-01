@@ -59,16 +59,27 @@ button:active{transform:scale(.96)}
     <button id="share">📲 Share this little surprise</button>
   </section>
   <div class="small">Made with mischief. Wishing you a brilliant 2027 ✨</div>
+  <div class="small">Anonymous visit and share-click counts only.</div>
 </main>
 <script>
 const countEl=document.getElementById('count'),waiting=document.getElementById('waiting'),reveal=document.getElementById('reveal');
 let n=5;
+let analyticsVisitor="unknown";
+try {
+  analyticsVisitor=localStorage.getItem("happy2027_visitor")||"";
+  if(!analyticsVisitor){analyticsVisitor=(crypto.randomUUID?crypto.randomUUID():("v"+Date.now().toString(36)+Math.random().toString(36).slice(2)));localStorage.setItem("happy2027_visitor",analyticsVisitor);}
+} catch(e) {}
+function trackEvent(event){
+  try { fetch("/api/track",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({event,visitor:analyticsVisitor}),keepalive:true}).catch(()=>{}); } catch(e) {}
+}
+trackEvent("page_view");
 document.getElementById('start').addEventListener('click',()=>{
   document.getElementById('start').classList.add('hidden');
   document.getElementById('countdownArea').classList.remove('hidden');
   const timer=setInterval(()=>{n--;countEl.textContent=n;if(n<=0){clearInterval(timer);waiting.classList.add('hidden');reveal.classList.remove('hidden');celebrate();}},1000);
 },{once:true});
 document.getElementById('share').addEventListener('click',async()=>{
+ trackEvent('share_click');
  const data={title:'A tiny 2027 surprise 🎉',text:'Someone made you a tiny New Year surprise 😂 Open it here:',url:location.href};
  try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);alert('Link copied! Paste it into WhatsApp.')}}catch(e){}
 });
