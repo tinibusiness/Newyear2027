@@ -52,9 +52,11 @@ export class AnalyticsStore {
         const daily = await txn.get("day:" + date) || { views: 0, shares: 0, unique: 0 };
         if (event === "page_view") {
           totals.views++; daily.views++;
-          const key = "visitor:" + date + ":" + visitor;
-          if (visitor !== "unknown" && !(await txn.get(key))) {
-            await txn.put(key, 1); totals.unique++; daily.unique++;
+          const dayKey = "visitor:" + date + ":" + visitor;
+          const allTimeKey = "visitor:all:" + visitor;
+          if (visitor !== "unknown") {
+            if (!(await txn.get(dayKey))) { await txn.put(dayKey, 1); daily.unique++; }
+            if (!(await txn.get(allTimeKey))) { await txn.put(allTimeKey, 1); totals.unique++; }
           }
         } else if (event === "share_click") { totals.shares++; daily.shares++; }
         await txn.put("totals", totals); await txn.put("day:" + date, daily);
