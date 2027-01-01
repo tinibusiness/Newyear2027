@@ -23,6 +23,11 @@ p{color:#f0e8ff;font-size:1.08rem;line-height:1.6}
 @keyframes titleGlow{to{text-shadow:0 0 18px #ffe18a,0 0 45px #ff69c8,0 0 70px #9c70ff}}
 button{border:0;border-radius:999px;padding:15px 25px;font-size:1rem;font-weight:800;background:linear-gradient(135deg,#fff0a8,#f2b83f,#ffda83);color:#25162a;cursor:pointer;margin-top:16px;box-shadow:0 0 0 0 #ffcf6b88;animation:sharePulse 1.7s infinite}
 button:active{transform:scale(.96)}
+.start-button{display:block;width:min(100%,330px);margin:30px auto 8px;padding:19px 24px;border:1px solid #fff7;border-radius:18px;background:linear-gradient(115deg,#fff2a8 0%,#ffc247 28%,#ff79c8 68%,#a98bff 100%);background-size:200% 200%;color:#241331;font-size:1.08rem;font-weight:950;letter-spacing:.04em;text-shadow:0 1px 0 #fff8;box-shadow:0 8px 0 #70417f,0 13px 28px #0008,0 0 28px #ffd36b99;animation:startShine 2.8s ease-in-out infinite,startFloat 2s ease-in-out infinite;position:relative;overflow:hidden}
+.start-button:before{content:"";position:absolute;top:-60%;left:-45%;width:35%;height:220%;background:#ffffff99;transform:rotate(25deg);filter:blur(8px);animation:buttonSweep 3s ease-in-out infinite}
+@keyframes startShine{50%{background-position:100% 50%;box-shadow:0 8px 0 #70417f,0 13px 34px #0009,0 0 42px #ffcf6bcc}}
+@keyframes startFloat{50%{transform:translateY(-4px)}}
+@keyframes buttonSweep{0%,35%{left:-45%}75%,100%{left:130%}}
 @keyframes sharePulse{70%{box-shadow:0 0 0 15px #ffcf6b00}100%{box-shadow:0 0 0 0 #ffcf6b00}}
 .hidden{display:none}.small{font-size:.85rem;color:#cdbfe4;margin-top:20px}
 #effects{position:fixed;inset:0;pointer-events:none;z-index:1}
@@ -40,8 +45,11 @@ button:active{transform:scale(.96)}
   <section id="waiting">
     <h1>🚨 WAIT!<br>DON'T SCROLL!</h1>
     <p>You've been selected for a highly exclusive New Year surprise.</p>
-    <div class="timer" id="count">5</div>
-    <p>Your 2027 luck is entering your life… Please make way! 😂</p>
+    <button id="start" class="start-button">✨ LET'S GO TO 2027 🚀</button>
+    <div id="countdownArea" class="hidden">
+      <div class="timer" id="count">5</div>
+      <p>Your 2027 luck is entering your life… Please make way! 😂</p>
+    </div>
   </section>
   <section id="reveal" class="hidden">
     <h1>🤣 GOTCHA!!!</h1>
@@ -55,7 +63,11 @@ button:active{transform:scale(.96)}
 <script>
 const countEl=document.getElementById('count'),waiting=document.getElementById('waiting'),reveal=document.getElementById('reveal');
 let n=5;
-const timer=setInterval(()=>{n--;countEl.textContent=n;if(n<=0){clearInterval(timer);waiting.classList.add('hidden');reveal.classList.remove('hidden');celebrate();}},1000);
+document.getElementById('start').addEventListener('click',()=>{
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('countdownArea').classList.remove('hidden');
+  const timer=setInterval(()=>{n--;countEl.textContent=n;if(n<=0){clearInterval(timer);waiting.classList.add('hidden');reveal.classList.remove('hidden');celebrate();}},1000);
+},{once:true});
 document.getElementById('share').addEventListener('click',async()=>{
  const data={title:'A tiny 2027 surprise 🎉',text:'Someone made you a tiny New Year surprise 😂 Open it here:',url:location.href};
  try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);alert('Link copied! Paste it into WhatsApp.')}}catch(e){}
